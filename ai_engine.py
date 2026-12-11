@@ -17,12 +17,17 @@ def prepare_image(file_bytes, max_side=1024):
     buf = io.BytesIO(); clean.save(buf, "JPEG", quality=80)
     return clean, buf.getvalue()
 
+_CLIENT = None
+
 def _client():
-    key = os.getenv("GEMINI_API_KEY")
-    if not key:
-        raise RuntimeError("GEMINI_API_KEY is not set. Add it to your .env file or Colab secrets.")
-    from google import genai
-    return genai.Client(api_key=key)
+    global _CLIENT
+    if _CLIENT is None:
+        key = os.getenv("GEMINI_API_KEY")
+        if not key:
+            raise RuntimeError("GEMINI_API_KEY is not set. Add it to your .env file or Colab secrets.")
+        from google import genai
+        _CLIENT = genai.Client(api_key=key)
+    return _CLIENT
 
 def _parse_json(text):
     text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
